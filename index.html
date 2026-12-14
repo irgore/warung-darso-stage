@@ -800,11 +800,26 @@ function showGift(b){
   clearTimeout(giftTimer);
   giftTimer=setTimeout(()=>$('gift-banner').classList.add('hidden'),3400);
 }
+/* suara Pak Darso: satu audio pada satu waktu, vonis berikutnya
+   menghentikan yang sedang bicara; gagal putar = teks tetap tampil */
+let voiceAudio=null;
+function stopVoice(){ if(voiceAudio){ try{voiceAudio.pause();}catch(_){} voiceAudio=null; } }
+function playVoice(p){
+  stopVoice();
+  if(!p.audio_b64) return;
+  try{
+    voiceAudio=new Audio('data:audio/mpeg;base64,'+p.audio_b64);
+    const pr=voiceAudio.play();
+    if(pr&&pr.catch) pr.catch(()=>{ /* autoplay diblokir: klik panggung sekali */ });
+  }catch(_){ voiceAudio=null; }
+}
+addEventListener('pointerdown',()=>{ if(voiceAudio&&voiceAudio.paused) voiceAudio.play().catch(()=>{}); });
+addEventListener('keydown',()=>{ if(voiceAudio&&voiceAudio.paused) voiceAudio.play().catch(()=>{}); });
 function handleEvent(m){
   if(m.type==='snapshot') applySnapshot(m);
-  else if(m.type==='presentation_start') showPresentation(m);
+  else if(m.type==='presentation_start'){ showPresentation(m); playVoice(m); }
   else if(m.type==='presentation_end'||m.type==='presentation_interrupted')
-    hidePresentation(m);
+    { hidePresentation(m); stopVoice(); }
   else if(m.type==='gift_banner') showGift(m);
   else if(m.type==='terminal'){ if(seenTerminal.has(m.id)) return;
     seenTerminal.add(m.id); }
