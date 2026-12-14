@@ -858,7 +858,7 @@ function stopVoice(){
   fadeMusic(MUSIC_VOL);
 }
 function playVoice(p){
-  startMusic();
+  /* startMusic dimatikan */
   stopVoice();
   if(!p.audio_b64) return;
   try{
@@ -869,7 +869,7 @@ function playVoice(p){
   }catch(_){ voiceAudio=null; }
 }
 function unlockAudio(){
-  startMusic();
+  /* startMusic dimatikan */
   if(voiceAudio&&voiceAudio.paused)
     voiceAudio.play().then(()=>fadeMusic(DUCK_VOL)).catch(()=>{});
 }
@@ -877,10 +877,10 @@ addEventListener('pointerdown',unlockAudio);
 addEventListener('keydown',unlockAudio);
 /* musik mulai tanpa klik: coba saat termuat, ulangi tiap 3 detik
    sampai benar-benar bunyi (autoplay source LIVE Studio terbukti boleh) */
-startMusic();
+/* musik dimatikan atas permintaan Thio 2026-12-14 */
 const musicRetry=setInterval(()=>{
   if(musicAudio&&!musicAudio.paused){ clearInterval(musicRetry); return; }
-  startMusic();
+  /* startMusic dimatikan */
 },3000);
 
 /* ===== efek gift visual + SFX sintesis orisinal (WebAudio) ===== */
