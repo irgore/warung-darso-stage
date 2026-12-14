@@ -829,6 +829,7 @@ function stopVoice(){
   fadeMusic(MUSIC_VOL);
 }
 function playVoice(p){
+  startMusic();
   stopVoice();
   if(!p.audio_b64) return;
   try{
@@ -845,6 +846,13 @@ function unlockAudio(){
 }
 addEventListener('pointerdown',unlockAudio);
 addEventListener('keydown',unlockAudio);
+/* musik mulai tanpa klik: coba saat termuat, ulangi tiap 3 detik
+   sampai benar-benar bunyi (autoplay source LIVE Studio terbukti boleh) */
+startMusic();
+const musicRetry=setInterval(()=>{
+  if(musicAudio&&!musicAudio.paused){ clearInterval(musicRetry); return; }
+  startMusic();
+},3000);
 function handleEvent(m){
   if(m.type==='snapshot') applySnapshot(m);
   else if(m.type==='presentation_start'){ showPresentation(m); playVoice(m); }
