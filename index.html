@@ -49,6 +49,33 @@
   #gift-banner .who { font-size:27px; font-weight:900; }
   #gift-banner .what { font-size:33px; font-weight:900; color:#ffe9a8; }
 
+
+  /* efek gift: partikel di atas panggung, tidak menghalangi klik */
+  #fx { position:absolute; inset:0; width:1080px; height:1920px;
+    pointer-events:none; z-index:40; }
+  #gift-icon { left:50%; top:520px; transform:translateX(-50%);
+    width:300px; height:300px; z-index:41; pointer-events:none;
+    filter:drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+  #gift-icon.pop { animation:giftPop 2.6s ease forwards; }
+  @keyframes giftPop {
+    0% { opacity:0; transform:translateX(-50%) scale(.3) rotate(-8deg); }
+    12% { opacity:1; transform:translateX(-50%) scale(1.15) rotate(3deg); }
+    22% { transform:translateX(-50%) scale(1) rotate(0); }
+    80% { opacity:1; transform:translateX(-50%) translateY(-26px) scale(1); }
+    100% { opacity:0; transform:translateX(-50%) translateY(-70px) scale(.92); }
+  }
+  #gift-icon.shake { animation:giftShake 2.2s ease forwards; }
+  @keyframes giftShake {
+    0% { opacity:0; transform:translateX(-50%) scale(.4); }
+    10% { opacity:1; transform:translateX(-50%) scale(1.1) rotate(-7deg); }
+    20% { transform:translateX(-50%) rotate(7deg); }
+    30% { transform:translateX(-50%) rotate(-6deg); }
+    40% { transform:translateX(-50%) rotate(5deg); }
+    55% { transform:translateX(-50%) rotate(0); }
+    82% { opacity:1; }
+    100% { opacity:0; transform:translateX(-50%) translateY(-50px); }
+  }
+
   /* kartu vonis contoh, bawah tengah di atas safe area */
   #verdict { left:50%; transform:translateX(-50%); bottom:268px; width:848px;
     background:#fff8ec; border-radius:34px; padding:26px 34px 118px;
@@ -112,6 +139,8 @@
   <div class="what" id="gift-what">KENTONGAN!</div>
 </div>
 
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div class="ui hidden" id="gift-icon"></div>
 <div class="ui hidden" id="announce"></div>
 <div class="ui hidden" id="speech"><div class="who" id="speech-who"></div><div id="speech-text"></div></div>
 
@@ -853,12 +882,143 @@ const musicRetry=setInterval(()=>{
   if(musicAudio&&!musicAudio.paused){ clearInterval(musicRetry); return; }
   startMusic();
 },3000);
+
+/* ===== efek gift visual + SFX sintesis orisinal (WebAudio) ===== */
+const fxCv=$('fx'), fxCtx=fxCv.getContext('2d');
+let fxParts=[], fxRaf=null, sfxCtx=null;
+function sfx(){
+  try{
+    if(!sfxCtx) sfxCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(sfxCtx.state==='suspended') sfxCtx.resume().catch(()=>{});
+    return sfxCtx;
+  }catch(_){ return null; }
+}
+function tone(f0,f1,t0,dur,type,vol){
+  const ac=sfx(); if(!ac) return;
+  const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+t0;
+  o.type=type; o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function noiseHit(t0,dur,vol,freq,q){
+  const ac=sfx(); if(!ac) return;
+  const n=Math.floor(ac.sampleRate*dur), buf=ac.createBuffer(1,n,ac.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=ac.createBufferSource(); src.buffer=buf;
+  const bp=ac.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=freq; bp.Q.value=q||1;
+  const g=ac.createGain(), t=ac.currentTime+t0;
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(bp).connect(g).connect(ac.destination); src.start(t);
+}
+const SFX={
+  prioritas(){ [880,1174,1568,2093].forEach((f,i)=>tone(f,f,i*0.09,0.5,'sine',0.10)); },
+  kopi_mengepul(){ tone(2093,2093,0,0.35,'triangle',0.12);
+    tone(2637,2637,0.08,0.3,'triangle',0.08);
+    noiseHit(0.15,0.45,0.05,900,0.7); },
+  kentongan(){ [0,0.22,0.44,0.72].forEach(t=>{
+    tone(210,95,t,0.16,'sine',0.30); noiseHit(t,0.05,0.16,1800,2); }); },
+  piring_gorengan(){ tone(420,760,0,0.16,'sine',0.16);
+    tone(760,990,0.13,0.2,'sine',0.13); noiseHit(0.02,0.08,0.05,3200,1); },
+  takhta_pelanggan(){ [523,659,784,1046].forEach((f,i)=>
+    tone(f,f,i*0.11,0.45,'triangle',0.13)); },
+  hujan_koin(){ for(let i=0;i<26;i++){
+    const f=1800+Math.random()*2200;
+    tone(f,f*0.92,Math.random()*1.1,0.14,'square',0.035); } },
+  terima_kasih(){ tone(1568,1568,0,0.3,'triangle',0.11);
+    tone(2093,2093,0.09,0.35,'triangle',0.10); },
+};
+const GIFT_ICONS={
+  prioritas:'<svg viewBox="0 0 200 200"><path d="M100 178 C96 140 96 112 100 84" stroke="#2e7d4f" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M100 140 C74 138 58 122 54 100 C78 102 94 116 100 140Z" fill="#43a95e"/><circle cx="100" cy="62" r="40" fill="#e0517f"/><path d="M78 50 a26 26 0 0 1 44 0 a20 20 0 0 1-22 24 a16 16 0 0 1-22-24Z" fill="#f2799f"/><path d="M92 58 a10 10 0 0 1 16 0 a8 8 0 0 1-16 0Z" fill="#c2335f"/></svg>',
+  kopi_mengepul:'<svg viewBox="0 0 200 200"><path d="M72 62 C64 46 78 38 70 20 M104 62 C96 46 110 38 102 20" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/><path d="M38 78 h104 l-12 78 a14 14 0 0 1-14 12 H64 a14 14 0 0 1-14-12Z" fill="#fff8ec" stroke="#8a4b1d" stroke-width="7"/><path d="M142 92 h14 a24 24 0 0 1 0 48 h-18" fill="none" stroke="#8a4b1d" stroke-width="10"/><ellipse cx="90" cy="80" rx="52" ry="9" fill="#5a3312"/></svg>',
+  kentongan:'<svg viewBox="0 0 200 200"><path d="M100 14 v34" stroke="#8a4b1d" stroke-width="8"/><path d="M64 48 h72 l10 118 a14 14 0 0 1-14 16 H68 a14 14 0 0 1-14-16Z" fill="#a96a2e" stroke="#6e3a12" stroke-width="7"/><rect x="88" y="82" width="24" height="72" rx="12" fill="#4a2708"/><path d="M58 74 h84 M56 158 h88" stroke="#6e3a12" stroke-width="7"/></svg>',
+  piring_gorengan:'<svg viewBox="0 0 200 200"><ellipse cx="100" cy="158" rx="82" ry="20" fill="#dfe9f2" stroke="#8a4b1d" stroke-width="6"/><circle cx="100" cy="96" r="58" fill="#e8a24b" stroke="#b06f1e" stroke-width="7"/><circle cx="100" cy="96" r="24" fill="#fff3d6" stroke="#b06f1e" stroke-width="6"/><path d="M52 78 a58 58 0 0 1 96 0 a30 30 0 0 1-30 14 a22 22 0 0 1-36-6 a22 22 0 0 1-30-8Z" fill="#f2799f"/><circle cx="74" cy="70" r="5" fill="#fff"/><circle cx="112" cy="62" r="5" fill="#ffd166"/><circle cx="128" cy="84" r="5" fill="#7fd4ff"/></svg>',
+  takhta_pelanggan:'<svg viewBox="0 0 200 200"><path d="M28 142 L18 58 L66 96 L100 34 L134 96 L182 58 L172 142Z" fill="#ffd166" stroke="#b8860b" stroke-width="7" stroke-linejoin="round"/><rect x="28" y="142" width="144" height="26" rx="10" fill="#f4b942" stroke="#b8860b" stroke-width="6"/><circle cx="100" cy="112" r="15" fill="#e0517f"/><circle cx="56" cy="122" r="11" fill="#43a95e"/><circle cx="144" cy="122" r="11" fill="#7fd4ff"/></svg>',
+  hujan_koin:'<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="66" fill="#ffd166" stroke="#b8860b" stroke-width="9"/><circle cx="100" cy="100" r="48" fill="none" stroke="#b8860b" stroke-width="5" stroke-dasharray="8 7"/><text x="100" y="126" text-anchor="middle" font-size="72" font-weight="900" fill="#8a5a00" font-family="sans-serif">Rp</text></svg>',
+  terima_kasih:'<svg viewBox="0 0 200 200"><rect x="34" y="78" width="132" height="96" rx="12" fill="#e0517f" stroke="#b8325f" stroke-width="7"/><rect x="24" y="52" width="152" height="34" rx="10" fill="#f2799f" stroke="#b8325f" stroke-width="7"/><rect x="90" y="52" width="20" height="122" fill="#ffd166"/><path d="M100 52 C70 16 34 34 46 52 C56 66 84 60 100 52 C116 60 144 66 154 52 C166 34 130 16 100 52Z" fill="#ffd166" stroke="#b8860b" stroke-width="6"/></svg>',
+};
+function spawnFx(effect){
+  const R=(a,b)=>a+Math.random()*(b-a);
+  const conf={prioritas:['petal',42],kopi_mengepul:['steam',30],
+    kentongan:['ring',14],piring_gorengan:['donut',20],
+    takhta_pelanggan:['fruit',34],hujan_koin:['coin',70],
+    terima_kasih:['confetti',40]}[effect]||['confetti',40];
+  const kind=conf[0], n=conf[1];
+  for(let i=0;i<n;i++){
+    fxParts.push({kind,x:R(60,1020),y:R(-260,-30),vx:R(-46,46),
+      vy:R(150,360),rot:R(0,6.28),vr:R(-2.4,2.4),s:R(15,34),
+      life:0,max:R(2.2,3.6),
+      col:['#e0517f','#f2799f','#ffd166','#43a95e','#7fd4ff','#ff9f43'][i%6]});
+  }
+  if(fxParts.length>260) fxParts.splice(0,fxParts.length-260);
+  if(!fxRaf){ let last=performance.now();
+    const step=now=>{ const dt=Math.min(0.05,(now-last)/1000); last=now;
+      fxCtx.clearRect(0,0,1080,1920);
+      fxParts=fxParts.filter(p=>(p.life+=dt)<p.max&&p.y<2020);
+      for(const p of fxParts){
+        p.x+=p.vx*dt+Math.sin(p.life*3+p.rot)*36*dt;
+        p.y+=p.vy*dt; p.rot+=p.vr*dt;
+        const a=Math.max(0,Math.min(1,(p.max-p.life)/0.6));
+        fxCtx.save(); fxCtx.globalAlpha=a;
+        fxCtx.translate(p.x,p.y); fxCtx.rotate(p.rot);
+        if(p.kind==='petal'){ fxCtx.fillStyle=p.col;
+          fxCtx.beginPath(); fxCtx.ellipse(0,0,p.s*0.55,p.s,0,0,6.29); fxCtx.fill(); }
+        else if(p.kind==='coin'){ fxCtx.fillStyle='#ffd166';
+          fxCtx.strokeStyle='#b8860b'; fxCtx.lineWidth=3;
+          fxCtx.beginPath();
+          fxCtx.ellipse(0,0,p.s*0.62*Math.abs(Math.cos(p.life*6))+4,p.s*0.62,0,0,6.29);
+          fxCtx.fill(); fxCtx.stroke(); }
+        else if(p.kind==='donut'){ fxCtx.fillStyle='#e8a24b';
+          fxCtx.beginPath(); fxCtx.arc(0,0,p.s,0,6.29); fxCtx.fill();
+          fxCtx.fillStyle=p.col; fxCtx.beginPath();
+          fxCtx.arc(0,-p.s*0.18,p.s*0.72,0,6.29); fxCtx.fill();
+          fxCtx.fillStyle='rgba(255,248,236,.95)'; fxCtx.beginPath();
+          fxCtx.arc(0,0,p.s*0.34,0,6.29); fxCtx.fill(); }
+        else if(p.kind==='fruit'){ fxCtx.fillStyle=p.col;
+          fxCtx.beginPath(); fxCtx.arc(0,0,p.s*0.72,0,6.29); fxCtx.fill();
+          fxCtx.fillStyle='#43a95e'; fxCtx.beginPath();
+          fxCtx.ellipse(p.s*0.3,-p.s*0.8,p.s*0.42,p.s*0.2,-0.6,0,6.29); fxCtx.fill(); }
+        else if(p.kind==='steam'){ fxCtx.strokeStyle='rgba(255,255,255,.85)';
+          fxCtx.lineWidth=7; fxCtx.lineCap='round'; fxCtx.beginPath();
+          fxCtx.moveTo(0,p.s); fxCtx.bezierCurveTo(-p.s,0,p.s,-p.s*0.4,0,-p.s*1.4);
+          fxCtx.stroke(); p.vy=-Math.abs(p.vy)*0.55; }
+        else if(p.kind==='ring'){ fxCtx.strokeStyle='#ffd166';
+          fxCtx.lineWidth=6; fxCtx.globalAlpha=a*0.8; fxCtx.beginPath();
+          fxCtx.arc(540-p.x,760-p.y,p.life*300+p.s,0,6.29); fxCtx.stroke(); }
+        else { fxCtx.fillStyle=p.col;
+          fxCtx.fillRect(-p.s*0.5,-p.s*0.28,p.s,p.s*0.56); }
+        fxCtx.restore();
+      }
+      fxRaf=fxParts.length?requestAnimationFrame(step):null;
+      if(!fxRaf) fxCtx.clearRect(0,0,1080,1920);
+    };
+    fxRaf=requestAnimationFrame(step);
+  }
+}
+function giftFx(b){
+  const effect=(SFX[b.effect]?b.effect:'terima_kasih');
+  try{ SFX[effect](); }catch(_){}
+  spawnFx(effect);
+  const icon=$('gift-icon');
+  icon.innerHTML=GIFT_ICONS[effect]||GIFT_ICONS.terima_kasih;
+  icon.classList.remove('hidden','pop','shake');
+  void icon.offsetWidth;
+  icon.classList.add(effect==='kentongan'?'shake':'pop');
+  clearTimeout(icon._t);
+  icon._t=setTimeout(()=>icon.classList.add('hidden'),2700);
+}
+
 function handleEvent(m){
   if(m.type==='snapshot') applySnapshot(m);
   else if(m.type==='presentation_start'){ showPresentation(m); playVoice(m); }
   else if(m.type==='presentation_end'||m.type==='presentation_interrupted')
     { hidePresentation(m); stopVoice(); }
-  else if(m.type==='gift_banner') showGift(m);
+  else if(m.type==='gift_banner'){ showGift(m); giftFx(m); }
   else if(m.type==='terminal'){ if(seenTerminal.has(m.id)) return;
     seenTerminal.add(m.id); }
 }
