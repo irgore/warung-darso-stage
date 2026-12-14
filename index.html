@@ -803,18 +803,48 @@ function showGift(b){
 /* suara Pak Darso: satu audio pada satu waktu, vonis berikutnya
    menghentikan yang sedang bicara; gagal putar = teks tetap tampil */
 let voiceAudio=null;
-function stopVoice(){ if(voiceAudio){ try{voiceAudio.pause();}catch(_){} voiceAudio=null; } }
+/* musik dangdut orisinal: loop pelan, ducking saat Pak Darso bicara */
+const MUSIC_VOL=0.18, DUCK_VOL=0.04;
+let musicAudio=null, musicFade=null;
+function fadeMusic(to){
+  if(!musicAudio) return;
+  clearInterval(musicFade);
+  musicFade=setInterval(()=>{
+    const d=to-musicAudio.volume;
+    if(Math.abs(d)<0.01){ musicAudio.volume=to; clearInterval(musicFade); }
+    else musicAudio.volume+=d*0.25;
+  },40);
+}
+function startMusic(){
+  if(musicAudio){ if(musicAudio.paused) musicAudio.play().catch(()=>{}); return; }
+  try{
+    musicAudio=new Audio('lib/dangdut-loop.mp3');
+    musicAudio.loop=true;
+    musicAudio.volume=(voiceAudio&&!voiceAudio.paused)?DUCK_VOL:MUSIC_VOL;
+    musicAudio.play().catch(()=>{ /* autoplay diblokir: klik panggung sekali */ });
+  }catch(_){ musicAudio=null; }
+}
+function stopVoice(){
+  if(voiceAudio){ try{voiceAudio.pause();}catch(_){} voiceAudio=null; }
+  fadeMusic(MUSIC_VOL);
+}
 function playVoice(p){
   stopVoice();
   if(!p.audio_b64) return;
   try{
     voiceAudio=new Audio('data:audio/mpeg;base64,'+p.audio_b64);
+    voiceAudio.onended=()=>{ voiceAudio=null; fadeMusic(MUSIC_VOL); };
     const pr=voiceAudio.play();
-    if(pr&&pr.catch) pr.catch(()=>{ /* autoplay diblokir: klik panggung sekali */ });
+    if(pr&&pr.then) pr.then(()=>fadeMusic(DUCK_VOL)).catch(()=>{ /* autoplay diblokir: klik panggung sekali */ });
   }catch(_){ voiceAudio=null; }
 }
-addEventListener('pointerdown',()=>{ if(voiceAudio&&voiceAudio.paused) voiceAudio.play().catch(()=>{}); });
-addEventListener('keydown',()=>{ if(voiceAudio&&voiceAudio.paused) voiceAudio.play().catch(()=>{}); });
+function unlockAudio(){
+  startMusic();
+  if(voiceAudio&&voiceAudio.paused)
+    voiceAudio.play().then(()=>fadeMusic(DUCK_VOL)).catch(()=>{});
+}
+addEventListener('pointerdown',unlockAudio);
+addEventListener('keydown',unlockAudio);
 function handleEvent(m){
   if(m.type==='snapshot') applySnapshot(m);
   else if(m.type==='presentation_start'){ showPresentation(m); playVoice(m); }
