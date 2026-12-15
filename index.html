@@ -32,7 +32,7 @@
   .pill b { color:#ffd166; }
 
   /* tangga jenjang, kiri atas di bawah judul */
-  #ladder { top:330px; left:34px; background:rgba(10,26,40,.72);
+  #ladder { top:448px; left:34px; background:rgba(10,26,40,.72);
     border:3px solid rgba(255,255,255,.22); border-radius:24px; padding:20px 22px;
     color:#fff; width:414px; }
   #ladder h3 { font-size:26px; white-space:nowrap; letter-spacing:2px; color:#ffd166; margin-bottom:12px; }
@@ -43,7 +43,7 @@
   .rung.now { background:rgba(255,209,102,.18); opacity:1; outline:3px solid #ffd166; }
 
   /* banner gift kecil, kanan atas, tidak menutup wajah */
-  #gift-banner { top:330px; right:34px; background:linear-gradient(90deg,#b8325f,#e0517f);
+  #gift-banner { top:448px; right:34px; background:linear-gradient(90deg,#b8325f,#e0517f);
     color:#fff; border-radius:20px; padding:16px 24px; max-width:400px;
     box-shadow:0 10px 26px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.5); }
   #gift-banner .who { font-size:27px; font-weight:900; }
@@ -76,25 +76,57 @@
     100% { opacity:0; transform:translateX(-50%) translateY(-50px); }
   }
 
-  /* kartu vonis contoh, bawah tengah di atas safe area */
-  #verdict { left:50%; transform:translateX(-50%); bottom:268px; width:848px;
-    background:#fff8ec; border-radius:34px; padding:26px 34px 118px;
-    box-shadow:0 22px 50px rgba(0,0,0,.5); border:5px solid #8a4b1d; }
-  #verdict .row { display:flex; align-items:center; gap:22px; }
-  #verdict .avatar { width:104px; height:104px; border-radius:50%; flex:none;
+  /* instruksi satu kata, selalu tampil di bawah judul */
+  #howto { display:flex; gap:14px; align-items:center; }
+  #howto .bon-cta { background:linear-gradient(180deg,#ffd166,#f4b942);
+    color:#4a2708; font-size:44px; font-weight:900; padding:12px 36px;
+    border-radius:999px; border:5px solid #fff3d6;
+    box-shadow:0 10px 28px rgba(0,0,0,.45); }
+  #howto .bon-cta b { color:#b8325f; }
+  #howto .tap { background:rgba(10,26,40,.82); color:#fff; font-size:32px;
+    font-weight:900; padding:12px 28px; border-radius:999px;
+    border:3px solid rgba(255,255,255,.4); }
+
+  /* strip peluang rank di dasar panggung */
+  #rank-strip { left:50%; transform:translateX(-50%); bottom:64px;
+    display:flex; gap:8px; background:rgba(10,26,40,.78);
+    padding:12px 18px; border-radius:20px;
+    border:3px solid rgba(255,255,255,.22); }
+  #rank-strip .cell { text-align:center; color:#fff; min-width:76px; }
+  #rank-strip .cell .r { font-size:34px; font-weight:900; }
+  #rank-strip .cell .p { font-size:22px; font-weight:800; opacity:.85; }
+
+  /* spotlight vonis BESAR: karakter + nama + rank gede */
+  #verdict { left:50%; transform:translateX(-50%); bottom:196px; width:964px;
+    background:#fff8ec; border-radius:40px; padding:34px 40px 132px;
+    box-shadow:0 26px 60px rgba(0,0,0,.55); border:6px solid #8a4b1d; }
+  #verdict .row { display:flex; align-items:center; gap:28px; }
+  #verdict .avatar { width:216px; height:216px; border-radius:50%; flex:none;
     background:radial-gradient(circle at 35% 30%, #ffd9a8, #e89b5a);
-    border:5px solid #8a4b1d; display:flex; align-items:center; justify-content:center;
-    font-size:52px; font-weight:900; color:#6e3a12; }
-  #verdict .name { font-size:42px; font-weight:900; color:#3a2410; }
-  #verdict .rank { display:inline-block; margin-top:6px; background:#2e7d4f; color:#fff;
-    font-size:26px; font-weight:900; padding:5px 18px; border-radius:999px; }
-  #verdict .comment { margin-top:16px; font-size:40px; line-height:1.28; font-weight:700;
+    border:9px solid #8a4b1d; display:flex; align-items:center; justify-content:center;
+    font-size:112px; font-weight:900; color:#6e3a12;
+    box-shadow:0 14px 34px rgba(0,0,0,.35); }
+  #verdict .name { font-size:58px; font-weight:900; color:#3a2410;
+    word-break:break-all; }
+  #verdict .rank { display:inline-block; margin-top:10px; background:#2e7d4f; color:#fff;
+    font-size:30px; font-weight:900; padding:7px 22px; border-radius:999px; }
+  #verdict .bon-rank-row { display:flex; align-items:center; gap:30px;
+    margin-top:22px; background:rgba(138,75,29,.09);
+    border:4px dashed rgba(138,75,29,.45); border-radius:28px;
+    padding:14px 34px; }
+  #bon-rank { font-size:168px; line-height:1; font-weight:900;
+    color:#d98a1d; text-shadow:0 6px 0 rgba(0,0,0,.18); }
+  #bon-rank-label { font-size:44px; font-weight:900; color:#3a2410;
+    line-height:1.2; }
+  #bon-rank-pct { font-size:32px; font-weight:800; color:#8a4b1d;
+    margin-top:8px; }
+  #verdict .comment { margin-top:20px; font-size:42px; line-height:1.28; font-weight:700;
     color:#2b1c0d; }
-  #stamp { position:absolute; right:34px; bottom:26px; transform:rotate(-9deg);
-    border:8px solid #2e9e5b; color:#2e9e5b; font-size:58px; font-weight:900;
-    letter-spacing:2px; padding:6px 30px; border-radius:16px;
+  #stamp { position:absolute; right:36px; bottom:28px; transform:rotate(-9deg);
+    border:9px solid #2e9e5b; color:#2e9e5b; font-size:66px; font-weight:900;
+    letter-spacing:2px; padding:8px 34px; border-radius:18px;
     background:rgba(46,158,91,.08); }
-  #verdict .darso-says { margin-top:18px; font-size:34px; font-weight:800; color:#8a4b1d; }
+  #verdict .darso-says { margin-top:18px; font-size:36px; font-weight:800; color:#8a4b1d; }
 
   /* data live dari backend */
   .hidden { display:none !important; }
@@ -124,6 +156,10 @@
     <div class="pill">Bon hari ini <b id="counter-bon">9</b></div>
     <div class="pill">Lunas <b id="counter-lunas">23</b></div>
   </div>
+  <div id="howto">
+    <div class="bon-cta">Ketik <b>BON</b> + pesananmu!</div>
+    <div class="tap">Tap layar 2x</div>
+  </div>
 </div>
 
 <div class="ui" id="ladder">
@@ -144,6 +180,8 @@
 <div class="ui hidden" id="announce"></div>
 <div class="ui hidden" id="speech"><div class="who" id="speech-who"></div><div id="speech-text"></div></div>
 
+<div class="ui" id="rank-strip"><div class="cell"><div class="r" style="color:#8d8d8d">F</div><div class="p">25%</div></div><div class="cell"><div class="r" style="color:#7a9e7e">E</div><div class="p">22%</div></div><div class="cell"><div class="r" style="color:#5b8e7d">D</div><div class="p">17%</div></div><div class="cell"><div class="r" style="color:#3e92cc">C</div><div class="p">14%</div></div><div class="cell"><div class="r" style="color:#2e9e5b">B</div><div class="p">10%</div></div><div class="cell"><div class="r" style="color:#7b5ea7">A</div><div class="p">7%</div></div><div class="cell"><div class="r" style="color:#d98a1d">S</div><div class="p">3,5%</div></div><div class="cell"><div class="r" style="color:#e0517f">SS</div><div class="p">1%</div></div><div class="cell"><div class="r" style="color:#b8325f">SSS</div><div class="p">0,4%</div></div><div class="cell"><div class="r" style="color:#f4b942">SSS+</div><div class="p">0,1%</div></div></div>
+
 <div class="ui" id="verdict">
   <div class="row">
     <div class="avatar" id="verdict-avatar">A</div>
@@ -152,7 +190,14 @@
       <span class="rank" id="verdict-rank">LANGGANAN</span>
     </div>
   </div>
-  <div class="comment" id="verdict-comment">&ldquo;Pak, kopi susu + gorengan 3 ya&hellip; bon dulu, gajian masih dua minggu lagi.&rdquo;</div>
+  <div class="bon-rank-row">
+    <div id="bon-rank">S</div>
+    <div>
+      <div id="bon-rank-label">Alasan kelas warung</div>
+      <div id="bon-rank-pct">Peluang rank S: 3,5%</div>
+    </div>
+  </div>
+  <div class="comment" id="verdict-comment">&ldquo;BON kopi susu + gorengan 3, gajian masih dua minggu lagi.&rdquo;</div>
   <div class="darso-says" id="verdict-says">Pak Darso: &ldquo;Catat. Tapi besok bantu angkat galon, ya.&rdquo;</div>
   <div id="stamp">BOLEH BON</div>
 </div>
@@ -794,13 +839,32 @@ function applySnapshot(s){
   const extra=s.queue_extra||0;
   capTag.visible=extra>0; capGhost.visible=extra>0;
   if(extra>0) capTag.userData.setText('+'+extra+' lagi');
+  if(s.rank_table) renderRankStrip(s.rank_table);
 }
 const STAMP_COLORS={boleh_bon:'#2e9e5b',bon_sebagian:'#d98a1d',bayar_dulu:'#c23b2e'};
+const RANK_COLORS={F:'#8d8d8d',E:'#7a9e7e',D:'#5b8e7d',C:'#3e92cc',B:'#2e9e5b',
+  A:'#7b5ea7',S:'#d98a1d',SS:'#e0517f',SSS:'#b8325f','SSS+':'#f4b942'};
+const RANK_TABLE=[['F',25],['E',22],['D',17],['C',14],['B',10],['A',7],
+  ['S',3.5],['SS',1],['SSS',0.4],['SSS+',0.1]];
+function fmtPct(v){ return String(v).replace('.',',')+'%'; }
+function renderRankStrip(table){
+  $('rank-strip').innerHTML=(table||RANK_TABLE).map(([r,p])=>
+    `<div class="cell"><div class="r" style="color:${RANK_COLORS[r]||'#fff'}">${r}</div>`+
+    `<div class="p">${fmtPct(p)}</div></div>`).join('');
+}
+renderRankStrip();
 function showPresentation(p){
   if(p.kind==='verdict'){
     $('verdict-avatar').textContent=(p.name||'?')[0].toUpperCase();
     $('verdict-name').textContent='@'+p.name;
     $('verdict-rank').textContent=(p.rank||'').toUpperCase();
+    const br=p.bon_rank||'C';
+    const brEl=$('bon-rank'); brEl.textContent=br;
+    brEl.style.color=RANK_COLORS[br]||'#d98a1d';
+    $('verdict-avatar').style.borderColor=RANK_COLORS[br]||'#8a4b1d';
+    $('bon-rank-label').textContent=p.bon_rank_label||'';
+    $('bon-rank-pct').textContent='Peluang rank '+br+': '+
+      fmtPct(p.bon_rank_pct??'');
     $('verdict-comment').textContent='\u201C'+p.comment+'\u201D';
     $('verdict-says').textContent='Pak Darso: \u201C'+p.punchline+'\u201D';
     const st=$('stamp'); st.textContent=p.stamp;
@@ -1048,15 +1112,15 @@ connectWS();
 if(isDemo){
   const fixtures=[
     {type:'comment',user_id:'fixture-1',name:'anak.kos99',
-     text:'Pak, kopi susu + gorengan 3, bon dulu ya, gajian masih dua minggu lagi'},
+     text:'BON kopi susu + gorengan 3, gajian masih dua minggu lagi'},
     {type:'comment',user_id:'fixture-2',name:'bu.ratna',
      text:'Halo Pak Darso, selamat malam'},
     {type:'comment',user_id:'fixture-3',name:'dimas.ojol',
-     text:'Kopi tubruk satu, dompet ketinggalan di motor, besok pasti kubayar'},
+     text:'BON kopi tubruk satu, dompet ketinggalan di motor, besok pasti kubayar'},
     {type:'gift',user_id:'fixture-4',name:'sultan.kampung',
      gift_name:'Kentongan',coins:10},
     {type:'comment',user_id:'fixture-5',name:'satpam.jaga',
-     text:'Indomie telur, bon selamanya ya Pak, kan saya yang jaga kampung'},
+     text:'BON indomie telur gratis selamanya ya Pak, kan saya yang jaga kampung'},
     {type:'follow',user_id:'fixture-6',name:'santri.adem'},
     {type:'comment',user_id:'fixture-7',name:'pak.tani',
      text:'Es teh satu, hujan deras dompet basah, bon dulu boleh?'},
