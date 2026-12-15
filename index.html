@@ -15,6 +15,13 @@
     transform:translate(-50%,-50%); transform-origin:center center;
     overflow:hidden; background:#0d2033; }
   #stage { position:absolute; inset:0; }
+  #fit::before { content:""; position:absolute; inset:0; z-index:5; pointer-events:none;
+    background:
+      radial-gradient(ellipse 90% 42% at 50% 30%, rgba(255,176,84,.20), transparent 65%),
+      radial-gradient(ellipse 70% 34% at 50% 96%, rgba(255,140,60,.14), transparent 70%),
+      linear-gradient(180deg, rgba(6,18,32,.55), transparent 26%, transparent 72%, rgba(4,12,10,.62)); }
+  #fit::after { content:""; position:absolute; inset:0; z-index:6; pointer-events:none;
+    box-shadow:inset 0 0 190px rgba(0,0,0,.55); }
   canvas { display:block; }
 
   /* ---------- UI panggung (safe area TikTok) ---------- */
@@ -22,25 +29,30 @@
 
   #titlebar { top:64px; left:0; right:0; display:flex; flex-direction:column;
     align-items:center; gap:14px; }
-  #warung-name { background:linear-gradient(180deg,#8a4b1d,#6e3a12); color:#ffe9c4;
-    font-size:54px; font-weight:900; letter-spacing:1px; padding:14px 44px;
-    border-radius:22px; border:5px solid #f5c15c;
-    box-shadow:0 10px 28px rgba(0,0,0,.45); text-shadow:0 3px 0 rgba(0,0,0,.35); }
+  #warung-name { background:linear-gradient(180deg,#a35c22,#7a4214 55%,#5f320d);
+    color:#fff3d6; font-size:58px; font-weight:900; letter-spacing:.5px;
+    padding:16px 48px; border-radius:24px; border:5px solid #f5c15c;
+    box-shadow:0 14px 36px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,240,200,.55),
+      inset 0 -6px 14px rgba(0,0,0,.35), 0 0 42px rgba(245,193,92,.28);
+    text-shadow:0 3px 0 rgba(0,0,0,.4); }
   #counters { display:flex; gap:14px; }
-  .pill { background:rgba(10,26,40,.78); color:#fff; font-size:30px; font-weight:800;
-    padding:10px 26px; border-radius:999px; border:3px solid rgba(255,255,255,.25); }
+  .pill { background:rgba(8,22,36,.82); color:#fff; font-size:31px; font-weight:800;
+    padding:11px 28px; border-radius:999px; border:3px solid rgba(245,193,92,.45);
+    box-shadow:0 8px 22px rgba(0,0,0,.45); backdrop-filter:blur(6px); }
   .pill b { color:#ffd166; }
 
   /* tangga jenjang, kiri atas di bawah judul */
-  #ladder { top:448px; left:34px; background:rgba(10,26,40,.72);
-    border:3px solid rgba(255,255,255,.22); border-radius:24px; padding:20px 22px;
-    color:#fff; width:414px; }
-  #ladder h3 { font-size:26px; white-space:nowrap; letter-spacing:2px; color:#ffd166; margin-bottom:12px; }
-  .rung { display:flex; align-items:center; gap:12px; font-size:27px; white-space:nowrap; font-weight:800;
-    padding:9px 12px; border-radius:14px; opacity:.55; }
+  #ladder { top:452px; left:30px; background:rgba(8,20,34,.80);
+    border:3px solid rgba(245,193,92,.40); border-radius:24px; padding:18px 20px;
+    color:#fff; width:398px; box-shadow:0 14px 34px rgba(0,0,0,.5);
+    backdrop-filter:blur(8px); }
+  #ladder h3 { font-size:25px; white-space:nowrap; letter-spacing:2.5px; color:#ffd166; margin-bottom:10px; }
+  .rung { display:flex; align-items:center; gap:12px; font-size:25px; white-space:nowrap; font-weight:800;
+    padding:8px 12px; border-radius:14px; opacity:.6; }
   .rung .dot { width:20px; height:20px; border-radius:50%; flex:none;
     border:3px solid rgba(255,255,255,.6); }
-  .rung.now { background:rgba(255,209,102,.18); opacity:1; outline:3px solid #ffd166; }
+  .rung.now { background:linear-gradient(90deg,rgba(255,209,102,.32),rgba(255,209,102,.10));
+    opacity:1; outline:3px solid #ffd166; box-shadow:0 0 22px rgba(255,209,102,.35); }
 
   /* banner gift kecil, kanan atas, tidak menutup wajah */
   #gift-banner { top:448px; right:34px; background:linear-gradient(90deg,#b8325f,#e0517f);
@@ -78,55 +90,77 @@
 
   /* instruksi satu kata, selalu tampil di bawah judul */
   #howto { display:flex; gap:14px; align-items:center; }
-  #howto .bon-cta { background:linear-gradient(180deg,#ffd166,#f4b942);
-    color:#4a2708; font-size:44px; font-weight:900; padding:12px 36px;
+  #howto .bon-cta { background:linear-gradient(180deg,#ffe08a,#f4b942 60%,#e89b2e);
+    color:#4a2708; font-size:47px; font-weight:900; padding:13px 40px;
     border-radius:999px; border:5px solid #fff3d6;
-    box-shadow:0 10px 28px rgba(0,0,0,.45); }
+    box-shadow:0 12px 32px rgba(0,0,0,.5), 0 0 34px rgba(255,209,102,.45);
+    animation:bonPulse 1.8s ease-in-out infinite; }
+  @keyframes bonPulse { 0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.035); box-shadow:0 12px 32px rgba(0,0,0,.5), 0 0 54px rgba(255,209,102,.75); } }
   #howto .bon-cta b { color:#b8325f; }
   #howto .tap { background:rgba(10,26,40,.82); color:#fff; font-size:32px;
     font-weight:900; padding:12px 28px; border-radius:999px;
     border:3px solid rgba(255,255,255,.4); }
 
   /* strip peluang rank di dasar panggung */
-  #rank-strip { left:50%; transform:translateX(-50%); bottom:64px;
-    display:flex; gap:8px; background:rgba(10,26,40,.78);
-    padding:12px 18px; border-radius:20px;
-    border:3px solid rgba(255,255,255,.22); }
-  #rank-strip .cell { text-align:center; color:#fff; min-width:76px; }
-  #rank-strip .cell .r { font-size:34px; font-weight:900; }
-  #rank-strip .cell .p { font-size:22px; font-weight:800; opacity:.85; }
+  #rank-strip { left:50%; transform:translateX(-50%); bottom:54px;
+    display:flex; gap:4px; background:rgba(6,16,28,.86);
+    padding:14px 16px; border-radius:22px;
+    border:3px solid rgba(245,193,92,.42);
+    box-shadow:0 14px 36px rgba(0,0,0,.55); backdrop-filter:blur(8px); }
+  #rank-strip .cell { text-align:center; color:#fff; min-width:82px;
+    padding:6px 2px; border-radius:14px; }
+  #rank-strip .cell + .cell { border-left:2px solid rgba(255,255,255,.10); }
+  #rank-strip .cell .r { font-size:36px; font-weight:900; line-height:1.05;
+    text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  #rank-strip .cell .p { font-size:23px; font-weight:800; color:#ffe9c4; }
+  #rank-strip .cell.on { background:rgba(255,209,102,.20);
+    box-shadow:inset 0 0 0 3px #ffd166, 0 0 24px rgba(255,209,102,.45); }
 
-  /* spotlight vonis BESAR: karakter + nama + rank gede */
-  #verdict { left:50%; transform:translateX(-50%); bottom:196px; width:964px;
-    background:#fff8ec; border-radius:40px; padding:34px 40px 132px;
-    box-shadow:0 26px 60px rgba(0,0,0,.55); border:6px solid #8a4b1d; }
+  /* spotlight vonis BESAR: kartu gelap premium, rank jadi fokus */
+  #verdict { --rank:#d98a1d; left:50%; transform:translateX(-50%); bottom:186px;
+    width:984px; color:#fff6e6; border-radius:42px; padding:30px 38px 128px;
+    background:linear-gradient(165deg, #34200f, #140d07 62%);
+    border:4px solid rgba(245,193,92,.85);
+    box-shadow:0 30px 70px rgba(0,0,0,.65), 0 0 0 3px rgba(0,0,0,.35),
+      0 0 56px color-mix(in srgb, var(--rank) 45%, transparent),
+      inset 0 2px 0 rgba(255,240,200,.35); }
+  #verdict.pop { animation:verdictPop .55s cubic-bezier(.2,1.6,.35,1) both; }
+  @keyframes verdictPop { 0%{ opacity:0; transform:translateX(-50%) translateY(70px) scale(.92); }
+    100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
   #verdict .row { display:flex; align-items:center; gap:28px; }
-  #verdict .avatar { width:216px; height:216px; border-radius:50%; flex:none;
-    background:radial-gradient(circle at 35% 30%, #ffd9a8, #e89b5a);
-    border:9px solid #8a4b1d; display:flex; align-items:center; justify-content:center;
-    font-size:112px; font-weight:900; color:#6e3a12;
-    box-shadow:0 14px 34px rgba(0,0,0,.35); }
-  #verdict .name { font-size:58px; font-weight:900; color:#3a2410;
-    word-break:break-all; }
-  #verdict .rank { display:inline-block; margin-top:10px; background:#2e7d4f; color:#fff;
-    font-size:30px; font-weight:900; padding:7px 22px; border-radius:999px; }
-  #verdict .bon-rank-row { display:flex; align-items:center; gap:30px;
-    margin-top:22px; background:rgba(138,75,29,.09);
-    border:4px dashed rgba(138,75,29,.45); border-radius:28px;
-    padding:14px 34px; }
-  #bon-rank { font-size:168px; line-height:1; font-weight:900;
-    color:#d98a1d; text-shadow:0 6px 0 rgba(0,0,0,.18); }
-  #bon-rank-label { font-size:44px; font-weight:900; color:#3a2410;
-    line-height:1.2; }
-  #bon-rank-pct { font-size:32px; font-weight:800; color:#8a4b1d;
-    margin-top:8px; }
-  #verdict .comment { margin-top:20px; font-size:42px; line-height:1.28; font-weight:700;
-    color:#2b1c0d; }
-  #stamp { position:absolute; right:36px; bottom:28px; transform:rotate(-9deg);
-    border:9px solid #2e9e5b; color:#2e9e5b; font-size:66px; font-weight:900;
+  #verdict .avatar { width:176px; height:176px; border-radius:50%; flex:none;
+    background:radial-gradient(circle at 35% 30%, #ffe3b8, #e89b5a 72%);
+    border:9px solid var(--rank); display:flex; align-items:center; justify-content:center;
+    font-size:96px; font-weight:900; color:#5f320d;
+    box-shadow:0 14px 36px rgba(0,0,0,.55), 0 0 34px color-mix(in srgb, var(--rank) 65%, transparent); }
+  #verdict .name { font-size:57px; font-weight:900; color:#fff6e6;
+    word-break:break-all; text-shadow:0 3px 10px rgba(0,0,0,.6); }
+  #verdict .rank { display:inline-block; margin-top:10px;
+    background:linear-gradient(90deg,#2e9e5b,#1f7a45); color:#fff;
+    font-size:30px; font-weight:900; letter-spacing:1px; padding:8px 24px;
+    border-radius:999px; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+  #verdict .bon-rank-row { display:flex; align-items:center; gap:32px;
+    margin-top:22px; background:rgba(255,246,230,.07);
+    border:3px solid color-mix(in srgb, var(--rank) 70%, transparent);
+    border-radius:30px; padding:10px 36px;
+    box-shadow:inset 0 0 34px color-mix(in srgb, var(--rank) 22%, transparent); }
+  #bon-rank { font-size:154px; line-height:1; font-weight:900; color:var(--rank);
+    text-shadow:0 6px 0 rgba(0,0,0,.45), 0 0 42px color-mix(in srgb, var(--rank) 80%, transparent); }
+  #bon-rank.shine { animation:rankShine 1.1s ease-in-out infinite alternate; }
+  @keyframes rankShine { from{ filter:brightness(1); }
+    to{ filter:brightness(1.45) drop-shadow(0 0 26px #ffd166); } }
+  #bon-rank-label { font-size:45px; font-weight:900; color:#fff6e6; line-height:1.18; }
+  #bon-rank-pct { font-size:33px; font-weight:800; color:#ffd9a0; margin-top:8px; }
+  #verdict .comment { margin-top:20px; font-size:41px; line-height:1.28;
+    font-weight:700; color:#fff6e6; }
+  #verdict .darso-says { margin-top:16px; font-size:35px; line-height:1.3;
+    font-weight:800; color:#ffca7a; max-width:600px; }
+  #stamp { position:absolute; right:38px; bottom:34px; transform:rotate(-8deg);
+    border:9px solid #2e9e5b; color:#3ddc84; font-size:64px; font-weight:900;
     letter-spacing:2px; padding:8px 34px; border-radius:18px;
-    background:rgba(46,158,91,.08); }
-  #verdict .darso-says { margin-top:18px; font-size:36px; font-weight:800; color:#8a4b1d; }
+    background:rgba(10,30,18,.72); text-shadow:0 0 22px rgba(61,220,132,.55);
+    box-shadow:0 12px 30px rgba(0,0,0,.5); }
 
   /* data live dari backend */
   .hidden { display:none !important; }
@@ -134,10 +168,11 @@
     font-size:26px; font-weight:900; padding:10px 22px; border-radius:999px;
     border:3px solid #fff; letter-spacing:1px; }
   #announce { left:50%; transform:translateX(-50%); bottom:190px;
-    background:rgba(10,26,40,.88); color:#ffe9c4; font-size:34px;
+    background:rgba(8,20,34,.90); color:#ffe9c4; font-size:34px;
     font-weight:900; padding:16px 34px; border-radius:999px;
     border:3px solid #ffd166; max-width:920px; text-align:center; }
-  #speech { right:44px; bottom:760px; width:430px; background:#fff8ec;
+  #speech { right:44px; bottom:760px; width:430px;
+    background:linear-gradient(165deg,#fff8ec,#ffe9c4);
     color:#3a2410; font-size:33px; font-weight:800; line-height:1.3;
     padding:22px 28px; border-radius:28px; border:5px solid #8a4b1d;
     box-shadow:0 16px 36px rgba(0,0,0,.45); }
@@ -180,7 +215,7 @@
 <div class="ui hidden" id="announce"></div>
 <div class="ui hidden" id="speech"><div class="who" id="speech-who"></div><div id="speech-text"></div></div>
 
-<div class="ui" id="rank-strip"><div class="cell"><div class="r" style="color:#8d8d8d">F</div><div class="p">25%</div></div><div class="cell"><div class="r" style="color:#7a9e7e">E</div><div class="p">22%</div></div><div class="cell"><div class="r" style="color:#5b8e7d">D</div><div class="p">17%</div></div><div class="cell"><div class="r" style="color:#3e92cc">C</div><div class="p">14%</div></div><div class="cell"><div class="r" style="color:#2e9e5b">B</div><div class="p">10%</div></div><div class="cell"><div class="r" style="color:#7b5ea7">A</div><div class="p">7%</div></div><div class="cell"><div class="r" style="color:#d98a1d">S</div><div class="p">3,5%</div></div><div class="cell"><div class="r" style="color:#e0517f">SS</div><div class="p">1%</div></div><div class="cell"><div class="r" style="color:#b8325f">SSS</div><div class="p">0,4%</div></div><div class="cell"><div class="r" style="color:#f4b942">SSS+</div><div class="p">0,1%</div></div></div>
+<div class="ui" id="rank-strip"><div class="cell"><div class="r" style="color:#e5484d">F</div><div class="p">25%</div></div><div class="cell"><div class="r" style="color:#e07a3f">E</div><div class="p">22%</div></div><div class="cell"><div class="r" style="color:#d9a441">D</div><div class="p">17%</div></div><div class="cell"><div class="r" style="color:#3e92cc">C</div><div class="p">14%</div></div><div class="cell"><div class="r" style="color:#2e9e5b">B</div><div class="p">10%</div></div><div class="cell"><div class="r" style="color:#9a7bff">A</div><div class="p">7%</div></div><div class="cell"><div class="r" style="color:#f59e0b">S</div><div class="p">3,5%</div></div><div class="cell"><div class="r" style="color:#e0517f">SS</div><div class="p">1%</div></div><div class="cell"><div class="r" style="color:#ff3d8a">SSS</div><div class="p">0,4%</div></div><div class="cell"><div class="r" style="color:#ffd166">SSS+</div><div class="p">0,1%</div></div></div>
 
 <div class="ui" id="verdict">
   <div class="row">
@@ -659,9 +694,9 @@ function nameSprite(text,color='#ffffff'){
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
   const draw=(t)=>{
     const g=c.getContext('2d'); g.clearRect(0,0,640,150);
-    g.fillStyle='rgba(10,26,40,.82)';
+    g.fillStyle='rgba(6,16,28,.90)';
     g.beginPath(); g.roundRect(6,18,628,114,52); g.fill();
-    g.strokeStyle='rgba(255,255,255,.45)'; g.lineWidth=5; g.stroke();
+    g.strokeStyle='rgba(245,193,92,.75)'; g.lineWidth=6; g.stroke();
     g.fillStyle=color; g.textAlign='center';
     g.font=`900 ${t.length>16?46:62}px Arial`;
     g.fillText(t,320,99); tex.needsUpdate=true;
@@ -730,8 +765,10 @@ const queueDefs=[
 const queueChars=[]; const queueTags=[]; let capTag=null, capGhost=null;
 for(const q of queueDefs){
   const c=makeCharacter(q.cfg);
-  c.position.set(q.x,0,q.z-0.75); c.rotation.y=q.ry; c.scale.setScalar(q.name==='@anak.kos99'?0.94:0.84); scene.add(c);
-  const tag=nameSprite(q.name); tag.position.set(q.x,(queueChars.length%2?3.02:2.72),q.z-0.75); tag.scale.set(1.55,.36,1); scene.add(tag);
+  c.position.set(q.x,0,q.z-0.75); c.rotation.y=q.ry;
+  c.userData.baseScale=q.name==='@anak.kos99'?0.94:0.84;
+  c.scale.setScalar(c.userData.baseScale); scene.add(c);
+  const tag=nameSprite(q.name); tag.position.set(q.x,(queueChars.length%2?3.34:3.04),q.z-0.75); tag.scale.set(1.55,.36,1); scene.add(tag);
   queueChars.push(c); queueTags.push(tag);
 }
 /* cap +N antrean */
@@ -834,7 +871,7 @@ function applySnapshot(s){
   queueTags.forEach((tag,i)=>{
     const show=i<names.length;
     tag.visible=show; queueChars[i].visible=show;
-    if(show) tag.userData.setText('@'+names[i]);
+    if(show){ tag.userData.setText('@'+names[i]); tag.userData.name=names[i]; }
   });
   const extra=s.queue_extra||0;
   capTag.visible=extra>0; capGhost.visible=extra>0;
@@ -842,14 +879,14 @@ function applySnapshot(s){
   if(s.rank_table) renderRankStrip(s.rank_table);
 }
 const STAMP_COLORS={boleh_bon:'#2e9e5b',bon_sebagian:'#d98a1d',bayar_dulu:'#c23b2e'};
-const RANK_COLORS={F:'#8d8d8d',E:'#7a9e7e',D:'#5b8e7d',C:'#3e92cc',B:'#2e9e5b',
-  A:'#7b5ea7',S:'#d98a1d',SS:'#e0517f',SSS:'#b8325f','SSS+':'#f4b942'};
+const RANK_COLORS={F:'#e5484d',E:'#e07a3f',D:'#d9a441',C:'#3e92cc',B:'#2e9e5b',
+  A:'#9a7bff',S:'#f59e0b',SS:'#e0517f',SSS:'#ff3d8a','SSS+':'#ffd166'};
 const RANK_TABLE=[['F',25],['E',22],['D',17],['C',14],['B',10],['A',7],
   ['S',3.5],['SS',1],['SSS',0.4],['SSS+',0.1]];
 function fmtPct(v){ return String(v).replace('.',',')+'%'; }
 function renderRankStrip(table){
   $('rank-strip').innerHTML=(table||RANK_TABLE).map(([r,p])=>
-    `<div class="cell"><div class="r" style="color:${RANK_COLORS[r]||'#fff'}">${r}</div>`+
+    `<div class="cell" data-rank="${r}"><div class="r" style="color:${RANK_COLORS[r]||'#fff'}">${r}</div>`+
     `<div class="p">${fmtPct(p)}</div></div>`).join('');
 }
 renderRankStrip();
@@ -860,8 +897,19 @@ function showPresentation(p){
     $('verdict-rank').textContent=(p.rank||'').toUpperCase();
     const br=p.bon_rank||'C';
     const brEl=$('bon-rank'); brEl.textContent=br;
-    brEl.style.color=RANK_COLORS[br]||'#d98a1d';
-    $('verdict-avatar').style.borderColor=RANK_COLORS[br]||'#8a4b1d';
+    const brCol=RANK_COLORS[br]||'#f59e0b';
+    brEl.style.color=brCol;
+    $('verdict').style.setProperty('--rank',brCol);
+    brEl.classList.toggle('shine', br==='SSS'||br==='SSS+');
+    document.querySelectorAll('#rank-strip .cell').forEach(c=>
+      c.classList.toggle('on', c.dataset.rank===br));
+    queueTags.forEach((tag,i)=>{
+      const now=tag.visible&&tag.userData.name===p.name;
+      const bs=queueChars[i].userData.baseScale||0.84;
+      queueChars[i].scale.setScalar(now?bs*1.22:bs);
+      tag.scale.set(now?1.95:1.55, now?0.46:0.36, 1);
+    });
+    if(br==='SSS'||br==='SSS+') spawnFx('takhta_pelanggan');
     $('bon-rank-label').textContent=p.bon_rank_label||'';
     $('bon-rank-pct').textContent='Peluang rank '+br+': '+
       fmtPct(p.bon_rank_pct??'');
@@ -871,7 +919,9 @@ function showPresentation(p){
     const col=STAMP_COLORS[p.decision]||'#2e9e5b';
     st.style.borderColor=col; st.style.color=col;
     setRank(p.rank);
-    $('verdict').classList.remove('hidden');
+    const vd=$('verdict');
+    vd.classList.remove('hidden','pop'); void vd.offsetWidth;
+    vd.classList.add('pop');
   } else if(p.kind==='announce'){
     $('announce').textContent=p.text;
     $('announce').classList.remove('hidden');
