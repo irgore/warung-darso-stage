@@ -7,7 +7,8 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:100%; height:100%; overflow:hidden; background:#150826;
-    font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
   /* Panggung dirancang 1080x1920; #fit diskala utuh (letterbox)
      mengikuti viewport berapa pun supaya tidak zoom/kepotong di
      LIVE Studio maupun browser. */
@@ -21,7 +22,7 @@
       radial-gradient(ellipse 70% 34% at 50% 96%, rgba(245,193,92,.16), transparent 70%),
       linear-gradient(180deg, rgba(18,6,38,.60), transparent 26%, transparent 72%, rgba(10,4,24,.66)); }
   #fit::after { content:""; position:absolute; inset:0; z-index:6; pointer-events:none;
-    box-shadow:inset 0 0 190px rgba(0,0,0,.55); }
+    box-shadow:inset 0 0 110px rgba(0,0,0,.34); }
   canvas { display:block; }
 
   /* ---------- UI panggung (safe area TikTok) ---------- */
@@ -36,16 +37,15 @@
       inset 0 -6px 14px rgba(0,0,0,.35), 0 0 42px rgba(245,193,92,.28);
     text-shadow:0 3px 0 rgba(0,0,0,.4); }
   #counters { display:flex; gap:14px; }
-  .pill { background:rgba(24,10,48,.85); color:#fff; font-size:31px; font-weight:800;
+  .pill { background:rgba(24,10,48,.93); color:#fff; font-size:31px; font-weight:800;
     padding:11px 28px; border-radius:999px; border:3px solid rgba(245,193,92,.45);
-    box-shadow:0 8px 22px rgba(0,0,0,.45); backdrop-filter:blur(6px); }
+    box-shadow:0 8px 22px rgba(0,0,0,.45); }
   .pill b { color:#ffd166; }
 
   /* tangga jenjang, kiri atas di bawah judul */
-  #ladder { top:452px; left:30px; background:rgba(24,10,48,.82);
+  #ladder { top:452px; left:30px; background:rgba(24,10,48,.92);
     border:3px solid rgba(245,193,92,.40); border-radius:24px; padding:18px 20px;
-    color:#fff; width:398px; box-shadow:0 14px 34px rgba(0,0,0,.5);
-    backdrop-filter:blur(8px); }
+    color:#fff; width:398px; box-shadow:0 14px 34px rgba(0,0,0,.5); }
   #ladder h3 { font-size:25px; white-space:nowrap; letter-spacing:2.5px; color:#ffd166; margin-bottom:10px; }
   .rung { display:flex; align-items:center; gap:12px; font-size:25px; white-space:nowrap; font-weight:800;
     padding:8px 12px; border-radius:14px; opacity:.6; }
@@ -104,10 +104,10 @@
 
   /* strip peluang rank di dasar panggung */
   #rank-strip { left:50%; transform:translateX(-50%); bottom:54px;
-    display:flex; gap:4px; background:rgba(18,8,40,.88);
+    display:flex; gap:4px; background:rgba(18,8,40,.95);
     padding:14px 16px; border-radius:22px;
     border:3px solid rgba(245,193,92,.42);
-    box-shadow:0 14px 36px rgba(0,0,0,.55); backdrop-filter:blur(8px); }
+    box-shadow:0 14px 36px rgba(0,0,0,.55); }
   #rank-strip .cell { text-align:center; color:#fff; min-width:82px;
     padding:6px 2px; border-radius:14px; }
   #rank-strip .cell + .cell { border-left:2px solid rgba(255,255,255,.10); }
@@ -249,7 +249,7 @@
   <div class="what" id="gift-what">KENTONGAN!</div>
 </div>
 
-<canvas id="fx" width="1080" height="1920"></canvas>
+<canvas id="fx" width="2160" height="3840"></canvas>
 <div class="ui hidden" id="gift-icon"></div>
 <div class="ui hidden" id="announce"></div>
 <div class="ui hidden" id="speech"><div class="who" id="speech-who"></div><div id="speech-text"></div></div>
@@ -299,9 +299,15 @@ const THREE = await import('three').catch(() => import('./lib/three.module.js'))
 
 /* ================= renderer / scene / kamera ================= */
 const W = 1080, H = 1920;
-const renderer = new THREE.WebGLRenderer({ antialias:true });
+const renderer = new THREE.WebGLRenderer({ antialias:true,
+  powerPreference:'high-performance' });
+/* HD: backing store supersample 1.5-2x dari 1080x1920 (min 1.5 walau
+   devicePixelRatio LIVE Studio = 1) supaya tepi 3D + tekstur tetap
+   tajam saat panggung diskala/ditangkap; CSS canvas tetap 1080x1920. */
+renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio||1, 1.5), 2));
 renderer.setSize(W, H);
-renderer.setPixelRatio(1);
+renderer.domElement.style.width = W+'px';
+renderer.domElement.style.height = H+'px';
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -354,10 +360,15 @@ function ball(r,color,x=0,y=0,z=0,parent=scene,sx=1,sy=1,sz=1){
   parent.add(m); return m;
 }
 function canvasTex(w,h,draw){
-  const c = document.createElement('canvas'); c.width=w; c.height=h;
-  draw(c.getContext('2d'), w, h);
+  /* digambar 2x ukuran logis: tekstur + teks di dalamnya (tanah,
+     altar, Kitab Khodam) tidak pecah saat tampil besar */
+  const S=2, c = document.createElement('canvas');
+  c.width=w*S; c.height=h*S;
+  const g=c.getContext('2d'); g.scale(S,S);
+  draw(g, w, h);
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
 function textPlane(w,h,tex,x,y,z,parent=scene){
@@ -845,10 +856,12 @@ function makeCharacter(cfg){
   return g;
 }
 function nameSprite(text,color='#ffffff'){
-  const c=document.createElement('canvas'); c.width=640; c.height=150;
+  const c=document.createElement('canvas'); c.width=1280; c.height=300;
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const draw=(t)=>{
-    const g=c.getContext('2d'); g.clearRect(0,0,640,150);
+    const g=c.getContext('2d'); g.setTransform(2,0,0,2,0,0);
+    g.clearRect(0,0,640,150);
     g.fillStyle='rgba(6,16,28,.90)';
     g.beginPath(); g.roundRect(6,18,628,114,52); g.fill();
     g.strokeStyle='rgba(245,193,92,.75)'; g.lineWidth=6; g.stroke();
@@ -1322,6 +1335,7 @@ const musicRetry=setInterval(()=>{
 
 /* ===== efek gift visual + SFX sintesis orisinal (WebAudio) ===== */
 const fxCv=$('fx'), fxCtx=fxCv.getContext('2d');
+fxCtx.scale(2,2); /* backing fx 2160x3840, koordinat tetap 1080x1920 */
 let fxParts=[], fxRaf=null, sfxCtx=null;
 function sfx(){
   try{
