@@ -1270,15 +1270,16 @@ function applyGift(m){
  }
 }
 function accept(m){
- if(m.type==='comment'&&commands.has(m.text.trim().toUpperCase())){
+ const txt=(m.text||'').toUpperCase();
+ if(m.type==='comment'&&/(^|[^A-Z])(GAS+|JOIN|IKUT)([^A-Z]|$)/.test(txt)){
   const r=racers.find(r=>r.key===nameKey(m.user));
-  if(phase==='race'&&r&&/^GAS(?:SS)?$/.test(m.text.trim().toUpperCase()))boost(r);else if(!r||phase==='podium'){
+  if(phase==='race'&&r&&/(^|[^A-Z])GAS+([^A-Z]|$)/.test(txt))boost(r);else if(!r||phase==='podium'){
    // Podium finishers may explicitly opt in to the next heat.
    if(phase==='podium'&&r){if(!waiting.has(r.key)&&waiting.size<500){waiting.set(r.key,r.name);showNotice(r.name+' masuk antrean heat berikutnya.','queue',2.7,0);}}
    else joined(m.user);
   }
  }else if(m.type==='gift')applyGift(m);
- else if(m.type==='like'&&phase==='race')wind=Math.min(.36,wind+Math.min(m.count,40)*.003);
+ else if(m.type==='like'){wind=Math.min(.36,wind+Math.min(m.count,40)*.003);if(phase!=='race')confetti(14);}
  else if(m.type==='follow'&&phase==='idle')showNotice('Matur nuwun, '+m.user+'!','queue',2,0);
 }
 const trapInfo={
